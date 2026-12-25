@@ -2,5 +2,8 @@
   "name": "asikasaku",
   "compatibility_date": "2026-12-25",
   "main": "src/worker.js",
-  "assets": { "directory": "./public", "binding": "ASSETS" }
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "vars": {
+    "GAS_URL": "https://script.google.com/macros/s/AKfycbyxVD5JpA66qn8Acp80QEmwQvbXinH8Psmr3RUTvZ_XLy7A8eUBEh5AHvt--tttG7TkTA/exec"
+  }
 }
