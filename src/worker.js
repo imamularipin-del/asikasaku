@@ -12,7 +12,14 @@ async function teruskan(env, body) {
   let r, teks;
   try { r = await fetch(url, { method: 'POST', body }); teks = await r.text(); }
   catch (e) { return gagal('Cloudflare tidak bisa menghubungi Apps Script: ' + e.message); }
-  try { return balas(JSON.parse(teks)); } catch (e) {}
+  try {
+    const hasil = JSON.parse(teks);
+    if (!hasil.ok && String(hasil.error).includes('API_KEY')) {
+      const n = (env.API_KEY || '').trim().length;
+      hasil.error += n ? ` (kunci di Cloudflare: ${n} karakter; samakan dengan Apps Script, tanpa spasi)` : ' (API_KEY belum terbaca di Cloudflare)';
+    }
+    return balas(hasil);
+  } catch (e) {}
   if (teks.includes('doPost')) return gagal('Deployment belum berisi doPost: tempel Code.gs terbaru, lalu Deploy Versi baru');
   if (r.status === 401 || r.status === 403 || teks.includes('accounts.google.com'))
     return gagal('Akses ditolak: atur deployment ke "Siapa saja", bukan "Siapa saja yang memiliki akun Google"');
