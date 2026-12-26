@@ -193,7 +193,7 @@ let LAST,TUTUP=false,MP;
 const KN=[['s7','Sem 7'],['s8','Sem 8'],['s9','Sem 9'],['s10','Sem 10'],['s11','Sem 11'],['s12','Sem 12'],['tulis','US tulis'],['praktik','US praktik']];
 const IKON={Dashboard:'🏠','Peserta didik':'🧒',Nilai:'📝',Kelengkapan:'📊',Kelulusan:'🎓',Laporan:'📑','Daftar SMP':'🏫',Surat:'✉️',Pengguna:'👥',Pengaturan:'⚙️'};
 function draw(){KOTOR=false;const menu=ME.role==='admin'?Object.keys(IKON):ME.role==='mapel'?['Dashboard','Nilai','Kelengkapan']:['Dashboard','Nilai','Kelengkapan','Kelulusan','Laporan','Daftar SMP','Surat'];if(!menu.includes(PG))PG=menu[0];const baru=LAST!==PG;LAST=PG;
- $('#root').innerHTML=`<div class="app ${TUTUP?'tutup':''} ${baru?'anim':''}"><div class="top"><button aria-label="Menu" onclick="TUTUP=!TUTUP;document.querySelector('.app').classList.toggle('tutup')">☰</button>${IKONLOGO}<b>aSikasaKu</b><span>${esc(D.set.sekolah)}<br>Tahun Ajaran ${esc(D.set.tahun)} · Versi 1</span><button onclick="segarkan()">⟳</button></div>
+ $('#root').innerHTML=`<div class="app ${TUTUP?'tutup':''} ${baru?'anim':''}"><div class="top"><button aria-label="Menu" onclick="TUTUP=!TUTUP;document.querySelector('.app').classList.toggle('tutup')">☰</button>${IKONLOGO}<b>aSikasaKu</b><span>${esc(D.set.sekolah)}<br>Tahun ajaran ${esc(D.set.tahun)} · Versi 1</span><button onclick="segarkan()">⟳</button></div>
  <div class="wrap"><nav><div class="akun" title="Akun yang sedang masuk">👤<div><b>${esc(ME.nama)}</b><small>${PERAN[ME.role]||'Wali Kelas'}</small></div></div>${menu.map(m=>`<button title="${m}" class="${m===PG?'on':''}" onclick="go('${m}')">${IKON[m]}<em>${m}</em></button>`).join('')}<button class="out" title="Keluar" onclick="keluar()">🚪<em>Keluar</em></button></nav>
  <main><div class="crumb">Beranda / ${PG}<h1>${PG}</h1></div><section>${PG==='Dashboard'?peringatan():''}${V[PG]()}</section></main></div></div>`;
  if(baru)hitungNaik();tandaiKKTP();simpanSesi({t:T,me:ME,pg:PG})}
@@ -233,7 +233,7 @@ Pengaturan(){const L={kop1:'Kop baris 1 (pemerintah daerah)',kop2:'Kop baris 2 (
  ['🏫 Daftar SMP','Formulir SMP','smp_nama smp_alamat smp_tahun smp_tgl smp_pil2']];
  const isian=k=>`<label>${L[k]||k}<input id="s_${k}" type="${k==='buka'?'datetime-local':'text'}" value="${esc(D.set[k])}">${k==='logo'||k==='logo2'?pratinjau(k):''}</label>`;
  return `${G.map(([j,ket,ks])=>`<div class="box set"><h3>${j}</h3><small>${ket}</small><div class="f">${ks.split(' ').filter(k=>D.set[k]!==undefined).map(isian).join('')}</div></div>`).join('')}
- <div class="box set">${tabelKKTP()}</div><div class="box set">${tabelMapel()}</div><div class="simpanset">${btn('💾 Simpan pengaturan','simpanSet()','r')}</div>`}};
+ <div class="box set">${tabelKKTP()}</div><div class="box set">${tabelMapel()}</div>${kotakCadangan()}<div class="simpanset">${btn('💾 Simpan pengaturan','simpanSet()','r')}</div>`}};
 
 async function form(title,fields,o){const r=await Swal.fire({title,width:640,showCancelButton:true,confirmButtonText:'Simpan',cancelButtonText:'Batal',confirmButtonColor:'#344256',
  html:`<div class="f">${fields.map(([k,l,t])=>`<label>${l}${Array.isArray(t)?`<select id="x_${k}">${t.map(v=>`<option ${o[k]===v?'selected':''}>${v}</option>`).join('')}</select>`:`<input id="x_${k}" type="${t||'text'}" value="${esc(o[k])}">`}</label>`).join('')}</div>`,
@@ -531,6 +531,15 @@ async function akhiriContoh(){DEMO=false;pitaContoh();await muat();toast('Data a
 /* cetakan dan unduhan diberi tanda CONTOH */
 const bukaAsli=window.open.bind(window);
 window.open=(...a)=>{const w=bukaAsli(...a);if(w&&DEMO){const tulis=w.document.write.bind(w.document);w.document.write=h=>tulis(h+'<div style="position:fixed;top:42%;left:0;right:0;text-align:center;font:700 80px sans-serif;color:#d6282855;transform:rotate(-30deg);z-index:99">DATA CONTOH</div>')}return w};
+function kotakCadangan(){return `<div class="box set"><h3>💾 Cadangan dan tahun ajaran baru</h3><small>Backup berisi data siswa, nilai, pengaturan, laporan, dan data SMP (akun pengguna tidak ikut)</small>${btn('⬇ Unduh backup JSON','unduhBackup()')}${btn('⬆ Pulihkan dari JSON','pilihBackup()','g')}${btn('🗑️ Hapus semua nilai','hapusSemuaNilai()','r')}</div>`}
+async function unduhBackup(){const d=await gs('api',T,'backup'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));
+ a.download=`backup_aSikasaKu_${String(D.set.tahun).replace(/\W+/g,'-')}_${d.dibuat.slice(0,19).replace(/\D/g,'')}.json`;a.click();toast('Backup diunduh')}
+function pilihBackup(){const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=async()=>{if(!i.files[0])return;let d;try{d=JSON.parse(await i.files[0].text())}catch(e){return Swal.fire('Gagal','Berkas JSON tidak bisa dibaca.','error')}
+ if(d.app!=='aSikasaKu')return Swal.fire('Gagal','Ini bukan backup aSikasaKu.','error');
+ const r=await Swal.fire({icon:'warning',title:'Pulihkan data?',text:`Data sekarang akan diganti dengan backup tanggal ${String(d.dibuat).slice(0,10)}. Data sekarang diunduh dulu sebagai cadangan.`,showCancelButton:true,confirmButtonText:'Pulihkan',cancelButtonText:'Batal',confirmButtonColor:'#d62828'});
+ if(!r.isConfirmed)return;await unduhBackup();await kirim('pulihkan',d,'Data dipulihkan')};i.click()}
+async function hapusSemuaNilai(){const r=await Swal.fire({icon:'warning',title:'Hapus semua nilai?',text:'Semua nilai semua siswa dikosongkan, termasuk di sheet mapel, REKAP, dan naIjazah. Backup diunduh dulu. Ketik HAPUS untuk melanjutkan.',input:'text',showCancelButton:true,confirmButtonText:'Hapus',cancelButtonText:'Batal',confirmButtonColor:'#d62828',preConfirm:v=>v==='HAPUS'||Swal.showValidationMessage('Ketik HAPUS dengan huruf besar')});
+ if(!r.isConfirmed)return;await unduhBackup();await kirim('hapusNilai','HAPUS','Semua nilai sudah dikosongkan')}
 function simpanNilai(){kirim('nilai',D.siswa.map((x,i)=>$(`#v_${i}_s7`)&&Object.assign({nipd:x.nipd,mapel:MP,praktik:''},...kolom().map(([k])=>({[k]:$(`#v_${i}_${k}`).value})))).filter(Boolean),'Nilai '+MP+' disimpan')}
 async function hapus(a,id){const r=await Swal.fire({title:'Hapus data ini?',text:'Data tidak bisa dikembalikan.',icon:'warning',showCancelButton:true,confirmButtonText:'Hapus',cancelButtonText:'Batal',confirmButtonColor:'#344256'});if(r.isConfirmed)kirim(a,id,'Data dihapus')}
 function simpanSet(){if(D.set.kktp_t_PADBP===undefined)return Swal.fire('KKTP belum bisa disimpan','Code.gs masih versi lama. Ganti dengan versi terbaru, lalu deploy Versi baru.','error');kirim('set',Object.assign({},...Object.keys(D.set).map(k=>({[k]:$('#s_'+k)?$('#s_'+k).value:D.set[k]}))),'Pengaturan disimpan')}
