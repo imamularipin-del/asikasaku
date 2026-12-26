@@ -7,6 +7,8 @@ async function teruskan(env, body) {
   if (!url) return gagal('GAS_URL belum diisi di Settings > Variables and Secrets');
   if (!url.startsWith('https://script.google.com/') || !url.endsWith('/exec'))
     return gagal('GAS_URL salah: harus diawali https://script.google.com/ dan berakhiran /exec');
+  try { const q = JSON.parse(body); q.key = (env.API_KEY || '').trim(); body = JSON.stringify(q); }
+  catch (e) { return gagal('Permintaan tidak valid'); }
   let r, teks;
   try { r = await fetch(url, { method: 'POST', body }); teks = await r.text(); }
   catch (e) { return gagal('Cloudflare tidak bisa menghubungi Apps Script: ' + e.message); }
